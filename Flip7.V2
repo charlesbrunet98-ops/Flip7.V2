@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Flip 7 Calculator</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f3f3;
+    color: #222;
+}
+
+header {
+    background: #111;
+    color: white;
+    text-align: center;
+    padding: 24px 15px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 34px;
+}
+
+header p {
+    margin: 7px 0 0;
+    opacity: .8;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+    padding: 20px;
+}
+
+.section {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.08);
+}
+
+h2 {
+    margin-top: 0;
+}
+
+h3 {
+    margin-bottom: 12px;
+}
+
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.card {
+    position: relative;
+    width: 62px;
+    height: 76px;
+    border: 2px solid #ddd;
+    background: white;
+    border-radius: 11px;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: bold;
+    transition: .15s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.card.selected {
+    background: #ff5a36;
+    color: white;
+    border-color: #ff5a36;
+}
+
+.card.unavailable {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.card .count {
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    background: #111;
+    color: white;
+    border-radius: 50%;
+    min-width: 21px;
+    height: 21px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card.selected .count {
+    background: white;
+    color: #ff5a36;
+}
+
+.special {
+    width: auto;
+    padding: 0 12px;
+    font-size: 14px;
+}
+
+.hand {
+    margin-top: 12px;
+    min-height: 28px;
+}
+
+.mini-card {
+    display: inline-block;
+    background: #ff5a36;
+    color: white;
+    padding: 5px 9px;
+    margin: 3px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.empty {
+    color: #888;
+    font-style: italic;
+}
+
+.player {
+    border: 2px solid #eee;
+    border-radius: 13px;
+    padding: 16px;
+    margin-bottom: 15px;
+}
+
+.player-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.player-header h3 {
+    margin: 0 0 12px;
+}
+
+.remove {
+    border: none;
+    background: #eee;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.main-button {
+    border: none;
+    background: #111;
+    color: white;
+    padding: 13px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.main-button:hover {
+    opacity: .85;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.result {
+    background: #f7f7f7;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+}
+
+.result-title {
+    font-size: 14px;
+    color: #666;
+}
+
+.value {
+    font-size: 29px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.danger {
+    color: #e53935;
+}
+
+.warning {
+    color: #e68a00;
+}
+
+.good {
+    color: #16823b;
+}
+
+.probability-list {
+    margin-top: 18px;
+}
+
+.prob-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.info {
+    margin-top: 18px;
+    padding: 15px;
+    background: #fff7df;
+    border-radius: 10px;
+    line-height: 1.5;
+}
+
+.legend {
+    font-size: 13px;
+    color: #666;
+    margin-top: 10px;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #888;
+    font-size: 13px;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<header>
+
+    <h1>🃏 FLIP 7</h1>
+
+    <p>
+        Calculateur de risque et d'espérance
+    </p>
+
+</header>
+
+
+<div class="container">
+
+
+<!-- =====================================================
+     MES CARTES
+===================================================== -->
+
+<div class="section">
+
+    <h2>🃏 Mes cartes</h2>
+
+    <p>
+        Clique plusieurs fois sur une carte pour sélectionner
+        plusieurs exemplaires.
+    </p>
+
+    <div id="myCards" class="cards"></div>
+
+    <div id="myHand" class="hand"></div>
+
+</div>
+
+
+<!-- =====================================================
+     AUTRES JOUEURS
+===================================================== -->
+
+<div class="section">
+
+    <h2>👥 Cartes des autres joueurs</h2>
+
+    <p>
+        Sélectionne uniquement les cartes que tu connais.
+        Un joueur peut rester totalement vide.
+    </p>
+
+    <div id="players"></div>
+
+    <div class="actions">
+
+        <button class="main-button" onclick="addPlayer()">
+            + Ajouter un joueur
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     RESULTATS
+===================================================== -->
+
+<div class="section">
+
+    <h2>📊 Analyse</h2>
+
+    <div class="results">
+
+        <div class="result">
+
+            <div class="result-title">
+                Cartes restantes
+            </div>
+
+            <div class="value" id="remaining">
+                94
+            </div>
+
+        </div>
+
+
+        <div class="result">
+
+            <div class="result-title">
+                💥 Bust au prochain tirage
+            </div>
+
+            <div class="value danger" id="bustProbability">
+                0 %
+            </div>
+
+        </div>
+
+
+        <div class="result">
+
+            <div class="result-title">
+                🎯 Espérance du prochain tirage
+            </div>
+
+            <div class="value good" id="expectedGain">
+                0
+            </div>
+
+        </div>
+
+
+        <div class="result">
+
+            <div class="result-title">
+                📈 Mon score actuel
+            </div>
+
+            <div class="value" id="currentScore">
+                0
+            </div>
+
+        </div>
+
+
+        <div class="result">
+
+            <div class="result-title">
+                🎯 Espérance du score
+            </div>
+
+            <div class="value good" id="expectedScore">
+                0
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <h3>
+        💣 Risque cumulé si tu continues à tirer
+    </h3>
+
+    <div class="probability-list">
+
+        <div class="prob-row">
+            <span>Après 1 tirage</span>
+            <strong id="risk1">0 %</strong>
+        </div>
+
+        <div class="prob-row">
+            <span>Après 2 tirages</span>
+            <strong id="risk2">0 %</strong>
+        </div>
+
+        <div class="prob-row">
+            <span>Après 3 tirages</span>
+            <strong id="risk3">0 %</strong>
+        </div>
+
+        <div class="prob-row">
+            <span>Après 4 tirages</span>
+            <strong id="risk4">0 %</strong>
+        </div>
+
+        <div class="prob-row">
+            <span>Après 5 tirages</span>
+            <strong id="risk5">0 %</strong>
+        </div>
+
+    </div>
+
+
+    <div class="info" id="explanation">
+
+        Sélectionne tes cartes pour commencer.
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     RESET
+===================================================== -->
+
+<div class="section">
+
+    <button class="main-button" onclick="resetGame()">
+        🔄 Nouvelle analyse
+    </button>
+
+</div>
+
+
+</div>
+
+
+<footer>
+
+    Flip 7 Calculator — V2
+
+</footer>
+
+
+<script>
+
+
+/* ========================================================
+   COMPOSITION EXACTE DU PAQUET
+======================================================== */
+
+const DECK = {
+
+    0: 1,
+    1: 1,
+    2: 2,
+    3: 3,
+    4: 4,
+    5: 5,
+    6: 6,
+    7: 7,
+    8: 8,
+    9: 9,
+    10: 10,
+    11: 11,
+    12: 12,
+
+    "+2": 1,
+    "+4": 1,
+    "+6": 1,
+    "+8": 1,
+    "+10": 1,
+    "x2": 1,
+
+    "Freeze": 3,
+    "Flip Three": 3,
+    "Second Chance": 3
+};
+
+
+const CARD_KEYS = Object.keys(DECK);
+
+let myCards = {};
+
+let players = [];
+
+let playerId = 0;
+
+
+/* ========================================================
+   OUTILS
+======================================================== */
+
+function isNumberCard(card) {
+
+    return !isNaN(Number(card));
+
+}
+
+
+function totalSelected(card) {
+
+    let total = myCards[card] || 0;
+
+    players.forEach(player => {
+
+        total += player.cards[card] || 0;
+
+    });
+
+    return total;
+
+}
+
+
+function getRemaining(card) {
+
+    return Math.max(
+        0,
+        DECK[card] - totalSelected(card)
+    );
+
+}
+
+
+function totalRemaining() {
+
+    return CARD_KEYS.reduce(
+        (sum, card) => sum + getRemaining(card),
+        0
+    );
+
+}
+
+
+/* ========================================================
+   CRÉATION D'UNE MAIN VIDE
+======================================================== */
+
+function emptyHand() {
+
+    const hand = {};
+
+    CARD_KEYS.forEach(card => {
+        hand[card] = 0;
+    });
+
+    return hand;
+
+}
+
+
+myCards = emptyHand();
+
+
+/* ========================================================
+   AJOUT / RETRAIT D'UNE CARTE
+======================================================== */
+
+function changeCard(owner, index, card) {
+
+    let hand;
+
+    if (owner === "me") {
+
+        hand = myCards;
+
+    } else {
+
+        hand = players[index].cards;
+
+    }
+
+
+    const current = hand[card] || 0;
+
+    /*
+       Si le nombre maximum est atteint globalement,
+       on ne peut plus ajouter cette carte.
+    */
+
+    if (current < DECK[card]) {
+
+        if (getRemaining(card) > 0) {
+
+            hand[card] = current + 1;
+
+        }
+
+    } else {
+
+        /*
+           Un nouveau clic lorsque le joueur possède
+           déjà toutes les copies disponibles remet à zéro.
+        */
+
+        hand[card] = 0;
+
+    }
+
+
+    render();
+
+    calculate();
+
+}
+
+
+/* ========================================================
+   BOUTONS CARTES
+======================================================== */
+
+function createCards(container, owner, index = null) {
+
+    container.innerHTML = "";
+
+
+    CARD_KEYS.forEach(card => {
+
+        const button =
+            document.createElement("button");
+
+        button.className = "card";
+
+
+        if (!isNumberCard(card)) {
+
+            button.classList.add("special");
+
+        }
+
+
+        const count =
+            owner === "me"
+                ? myCards[card]
+                : players[index].cards[card];
+
+
+        if (count > 0) {
+
+            button.classList.add("selected");
+
+        }
+
+
+        /*
+           Nom de la carte
+        */
+
+        button.appendChild(
+            document.createTextNode(card)
+        );
+
+
+        /*
+           Compteur
+        */
+
+        if (count > 0) {
+
+            const badge =
+                document.createElement("span");
+
+            badge.className = "count";
+
+            badge.textContent = count;
+
+            button.appendChild(badge);
+
+        }
+
+
+        /*
+           Carte indisponible car toutes les copies
+           sont déjà connues ailleurs.
+        */
+
+        if (
+            getRemaining(card) === 0 &&
+            count === 0
+        ) {
+
+            button.classList.add("unavailable");
+
+        }
+
+
+        button.onclick = function() {
+
+            changeCard(
+                owner,
+                index,
+                card
+            );
+
+        };
+
+
+        container.appendChild(button);
+
+    });
+
+}
+
+
+/* ========================================================
+   AFFICHAGE MAIN
+======================================================== */
+
+function renderHand(container, hand) {
+
+    container.innerHTML = "";
+
+    let hasCards = false;
+
+
+    CARD_KEYS.forEach(card => {
+
+        const count = hand[card] || 0;
+
+        if (count === 0) return;
+
+        hasCards = true;
+
+
+        const span =
+            document.createElement("span");
+
+        span.className = "mini-card";
+
+        span.textContent =
+            card + " × " + count;
+
+        container.appendChild(span);
+
+    });
+
+
+    if (!hasCards) {
+
+        container.innerHTML =
+            '<span class="empty">Aucune carte sélectionnée</span>';
+
+    }
+
+}
+
+
+/* ========================================================
+   AFFICHAGE GLOBAL
+======================================================== */
+
+function render() {
+
+
+    /*
+       Moi
+    */
+
+    createCards(
+        document.getElementById("myCards"),
+        "me"
+    );
+
+
+    renderHand(
+        document.getElementById("myHand"),
+        myCards
+    );
+
+
+    /*
+       Autres joueurs
+    */
+
+    const playersContainer =
+        document.getElementById("players");
+
+    playersContainer.innerHTML = "";
+
+
+    players.forEach((player, index) => {
+
+        const div =
+            document.createElement("div");
+
+        div.className = "player";
+
+
+        const header =
+            document.createElement("div");
+
+        header.className =
+            "player-header";
+
+
+        const title =
+            document.createElement("h3");
+
+        title.textContent =
+            "Joueur " + (index + 1);
+
+
+        const remove =
+            document.createElement("button");
+
+        remove.className = "remove";
+
+        remove.textContent =
+            "Supprimer";
+
+        remove.onclick = function() {
+
+            players.splice(index, 1);
+
+            render();
+
+            calculate();
+
+        };
+
+
+        header.appendChild(title);
+
+        header.appendChild(remove);
+
+        div.appendChild(header);
+
+
+        const cardsDiv =
+            document.createElement("div");
+
+        cardsDiv.className = "cards";
+
+
+        createCards(
+            cardsDiv,
+            "player",
+            index
+        );
+
+
+        div.appendChild(cardsDiv);
+
+
+        const handDiv =
+            document.createElement("div");
+
+        handDiv.className = "hand";
+
+
+        renderHand(
+            handDiv,
+            player.cards
+        );
+
+
+        div.appendChild(handDiv);
+
+
+        playersContainer.appendChild(div);
+
+    });
+
+}
+
+
+/* ========================================================
+   AJOUT JOUEUR
+======================================================== */
+
+function addPlayer() {
+
+    playerId++;
+
+    players.push({
+
+        id: playerId,
+
+        cards: emptyHand()
+
+    });
+
+    render();
+
+}
+
+
+/* ========================================================
+   SCORE ACTUEL
+======================================================== */
+
+function calculateScore(hand) {
+
+    let numberScore = 0;
+
+    let bonusScore = 0;
+
+    let hasX2 = false;
+
+    let uniqueNumbers = 0;
+
+
+    CARD_KEYS.forEach(card => {
+
+        const count = hand[card] || 0;
+
+        if (count === 0) return;
+
+
+        if (isNumberCard(card)) {
+
+            const value = Number(card);
+
+            numberScore +=
+                value * count;
+
+            uniqueNumbers++;
+
+        }
+
+
+        if (
+            card === "+2" ||
+            card === "+4" ||
+            card === "+6" ||
+            card === "+8" ||
+            card === "+10"
+        ) {
+
+            bonusScore +=
+                Number(card.substring(1));
+
+        }
+
+
+        if (card === "x2") {
+
+            hasX2 = true;
+
+        }
+
+    });
+
+
+    let score =
+        numberScore + bonusScore;
+
+
+    if (hasX2) {
+
+        score *= 2;
+
+    }
+
+
+    /*
+       Flip 7 : +15 après le multiplicateur
+    */
+
+    if (uniqueNumbers >= 7) {
+
+        score += 15;
+
+    }
+
+
+    return score;
+
+}
+
+
+/* ========================================================
+   CARTE NUMÉRIQUE DÉJÀ POSSÉDÉE
+======================================================== */
+
+function hasNumber(hand, number) {
+
+    return (hand[String(number)] || 0) > 0;
+
+}
+
+
+/* ========================================================
+   PROBABILITÉ DE BUST AU PROCHAIN TIRAGE
+======================================================== */
+
+function getBustProbability() {
+
+    const remaining =
+        totalRemaining();
+
+
+    if (remaining <= 0) {
+
+        return 0;
+
+    }
+
+
+    let dangerous = 0;
+
+
+    for (let n = 0; n <= 12; n++) {
+
+        if (hasNumber(myCards, n)) {
+
+            dangerous +=
+                getRemaining(String(n));
+
+        }
+
+    }
+
+
+    /*
+       Second Chance protège du prochain doublon.
+    */
+
+    if (myCards["Second Chance"] > 0) {
+
+        return 0;
+
+    }
+
+
+    return dangerous / remaining;
+
+}
+
+
+/* ========================================================
+   CALCUL DU RISQUE CUMULÉ SUR N TIRAGES
+======================================================== */
+
+/*
+   On calcule ici exactement la probabilité de bust
+   dans les N prochaines cartes.
+
+   Les cartes Action et Modifier sont considérées comme
+   non dangereuses pour le tirage considéré.
+
+   Flip Three / Freeze seront modélisés plus précisément
+   dans une prochaine version stratégique.
+*/
+
+function probabilityNoBust(draws) {
+
+    /*
+       On crée une copie des cartes restantes.
+    */
+
+    const remaining = {};
+
+    CARD_KEYS.forEach(card => {
+
+        remaining[card] =
+            getRemaining(card);
+
+    });
+
+
+    /*
+       Numéros actuellement détenus
+    */
+
+    const knownNumbers = [];
+
+    for (let n = 0; n <= 12; n++) {
+
+        if (hasNumber(myCards, n)) {
+
+            knownNumbers.push(n);
+
+        }
+
+    }
+
+
+    /*
+       Protection Second Chance
+    */
+
+    let secondChance =
+        myCards["Second Chance"] > 0;
+
+
+    /*
+       Fonction récursive.
+    */
+
+    function recurse(
+        deckState,
+        known,
+        protection,
+        depth
+    ) {
+
+        if (depth === 0) {
+
+            return 1;
+
+        }
+
+
+        let total = 0;
+
+        CARD_KEYS.forEach(card => {
+
+            const count =
+                deckState[card];
+
+            if (count <= 0) return;
+
+
+            const deckSize =
+                Object.values(deckState)
+                    .reduce((a,b) => a+b, 0);
+
+
+            const probability =
+                count / deckSize;
+
+
+            /*
+               Carte numérique
+            */
+
+            if (isNumberCard(card)) {
+
+                const number =
+                    Number(card);
+
+
+                /*
+                   Doublon
+                */
+
+                if (known.includes(number)) {
+
+                    if (protection) {
+
+                        /*
+                           Second Chance est consommée.
+                        */
+
+                        const next =
+                            {...deckState};
+
+                        next[card]--;
+
+                        total +=
+                            probability *
+                            recurse(
+                                next,
+                                known,
+                                false,
+                                depth - 1
+                            );
+
+                    }
+
+                    else {
+
+                        /*
+                           Bust.
+                        */
+
+                        return;
+
+                    }
+
+                }
+
+                else {
+
+                    const next =
+                        {...deckState};
+
+                    next[card]--;
+
+
+                    total +=
+                        probability *
+                        recurse(
+                            next,
+                            [...known, number],
+                            protection,
+                            depth - 1
+                        );
+
+                }
+
+            }
+
+            else {
+
+                /*
+                   Modificateurs et cartes Action :
+                   pas de bust direct.
+                */
+
+                const next =
+                    {...deckState};
+
+                next[card]--;
+
+
+                let nextProtection =
+                    protection;
+
+
+                /*
+                   Si on pioche Second Chance,
+                   elle devient disponible.
+                */
+
+                if (card === "Second Chance") {
+
+                    nextProtection = true;
+
+                }
+
+
+                total +=
+                    probability *
+                    recurse(
+                        next,
+                        known,
+                        nextProtection,
+                        depth - 1
+                    );
+
+            }
+
+        });
+
+
+        return total;
+
+    }
+
+
+    return recurse(
+        remaining,
+        knownNumbers,
+        secondChance,
+        draws
+    );
+
+}
+
+
+/* ========================================================
+   ESPÉRANCE DU PROCHAIN TIRAGE
+======================================================== */
+
+function expectedNextScore() {
+
+    const remaining =
+        totalRemaining();
+
+
+    if (remaining <= 0) {
+
+        return 0;
+
+    }
+
+
+    const currentScore =
+        calculateScore(myCards);
+
+
+    let expected = 0;
+
+
+    CARD_KEYS.forEach(card => {
+
+        const count =
+            getRemaining(card);
+
+        if (count <= 0) return;
+
+
+        const probability =
+            count / remaining;
+
+
+        /*
+           Carte numérique
+        */
+
+        if (isNumberCard(card)) {
+
+            const number =
+                Number(card);
+
+
+            /*
+               Doublon
+            */
+
+            if (hasNumber(myCards, number)) {
+
+                /*
+                   Second Chance :
+                   on survit mais on ne gagne rien.
+                */
+
+                if (
+                    myCards["Second Chance"] > 0
+                ) {
+
+                    expected +=
+                        probability *
+                        currentScore;
+
+                }
+
+                /*
+                   Sinon bust = 0
+                */
+
+                return;
+
+            }
+
+
+            /*
+               Nouvelle carte.
+            */
+
+            const copy =
+                {...myCards};
+
+            copy[card]++;
+
+            expected +=
+                probability *
+                calculateScore(copy);
+
+            return;
+
+        }
+
+
+        /*
+           Second Chance
+        */
+
+        if (card === "Second Chance") {
+
+            const copy =
+                {...myCards};
+
+            copy[card]++;
+
+            expected +=
+                probability *
+                calculateScore(copy);
+
+            return;
+
+        }
+
+
+        /*
+           Bonus
+        */
+
+        if (
+            card === "+2" ||
+            card === "+4" ||
+            card === "+6" ||
+            card === "+8" ||
+            card === "+10" ||
+            card === "x2"
+        ) {
+
+            const copy =
+                {...myCards};
+
+            copy[card]++;
+
+            expected +=
+                probability *
+                calculateScore(copy);
+
+            return;
+
+        }
+
+
+        /*
+           Freeze / Flip Three :
+
+           Pour ce calcul immédiat, on considère que
+           leur valeur directe est 0.
+        */
+
+        expected +=
+            probability *
+            currentScore;
+
+    });
+
+
+    return expected;
+
+}
+
+
+/* ========================================================
+   CALCUL COMPLET
+======================================================== */
+
+function calculate() {
+
+    const remaining =
+        totalRemaining();
+
+
+    document.getElementById("remaining")
+        .textContent = remaining;
+
+
+    /*
+       Score
+    */
+
+    const currentScore =
+        calculateScore(myCards);
+
+
+    document.getElementById("currentScore")
+        .textContent =
+        currentScore.toFixed(0);
+
+
+    /*
+       Bust prochain tirage
+    */
+
+    const bust =
+        getBustProbability();
+
+
+    document.getElementById("bustProbability")
+        .textContent =
+        (bust * 100).toFixed(2) + " %";
+
+
+    /*
+       Espérance
+    */
+
+    const expected =
+        expectedNextScore();
+
+
+    document.getElementById("expectedScore")
+        .textContent =
+        expected.toFixed(2);
+
+
+    /*
+       Espérance de gain
+    */
+
+    const expectedGain =
+        expected - currentScore;
+
+
+    document.getElementById("expectedGain")
+        .textContent =
+        expectedGain.toFixed(2);
+
+
+    /*
+       Risque cumulé
+    */
+
+    for (let i = 1; i <= 5; i++) {
+
+        const safe =
+            probabilityNoBust(i);
+
+        const risk =
+            1 - safe;
+
+
+        document.getElementById("risk" + i)
+            .textContent =
+            (risk * 100).toFixed(2) + " %";
+
+    }
+
+
+    /*
+       Explication
+    */
+
+    let explanation = "";
+
+
+    if (
+        Object.values(myCards)
+            .reduce((a,b) => a+b, 0) === 0
+    ) {
+
+        explanation =
+            "Sélectionne tes cartes pour commencer.";
+
+    }
+
+    else {
+
+        let dangerous = 0;
+
+
+        for (let n = 0; n <= 12; n++) {
+
+            if (hasNumber(myCards, n)) {
+
+                dangerous +=
+                    getRemaining(String(n));
+
+            }
+
+        }
+
+
+        explanation +=
+            "Il reste <strong>" +
+            remaining +
+            "</strong> cartes inconnues. ";
+
+
+        explanation +=
+            "<strong>" +
+            dangerous +
+            "</strong> d'entre elles " +
+            "sont des doublons d'un de tes numéros.";
+
+
+        if (
+            myCards["Second Chance"] > 0
+        ) {
+
+            explanation +=
+                "<br><br>🛡️ Tu as une " +
+                "<strong>Second Chance</strong> : " +
+                "ton prochain doublon est protégé.";
+
+        }
+
+
+        let unique = 0;
+
+        for (let n = 0; n <= 12; n++) {
+
+            if (hasNumber(myCards, n)) {
+
+                unique++;
+
+            }
+
+        }
+
+
+        if (unique === 6) {
+
+            explanation +=
+                "<br><br>🔥 Tu as 6 numéros différents. " +
+                "Le prochain numéro différent déclenchera " +
+                "le <strong>Flip 7 (+15 points)</strong>.";
+
+        }
+
+
+        if (bust > 0.30) {
+
+            explanation +=
+                "<br><br>⚠️ Ton risque au prochain tirage " +
+                "est déjà supérieur à 30 %.";
+
+        }
+
+    }
+
+
+    document.getElementById("explanation")
+        .innerHTML = explanation;
+
+}
+
+
+/* ========================================================
+   RESET
+======================================================== */
+
+function resetGame() {
+
+    myCards = emptyHand();
+
+    players = [];
+
+    playerId = 0;
+
+    addPlayer();
+
+    addPlayer();
+
+    render();
+
+    calculate();
+
+}
+
+
+/* ========================================================
+   INITIALISATION
+======================================================== */
+
+addPlayer();
+
+addPlayer();
+
+render();
+
+calculate();
+
+</script>
+
+</body>
+</html>
